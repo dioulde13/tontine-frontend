@@ -11,6 +11,7 @@ import { AuthService } from '../../../core/auth/auth';
   selector: 'app-role-redirect',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './role-redirect.component.html',
+  styleUrl: './role-redirect.component.css',
 })
 export class RoleRedirect implements OnInit {
   private readonly auth = inject(AuthService);
