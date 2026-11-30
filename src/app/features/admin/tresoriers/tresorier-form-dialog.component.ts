@@ -2,29 +2,32 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnInit, inject, input, 
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 
-import { ROLE_TRESORIER, Utilisateur } from '../../../core/models';
+import { ROLE_TRESORIER, Utilisateur, Village } from '../../../core/models';
 import { NotificationService } from '../../../core/services/notification';
 import { RoleService } from '../../../core/services/role';
 import { UtilisateurService } from '../../../core/services/utilisateur';
+import { VillageService } from '../../../core/services/village';
 import { Modal } from '../../../shared/components/modal/modal.component';
 import { TELEPHONE_PATTERN } from '../../../shared/utils/validators';
 
 /**
- * Comme PresidentFormDialog : le rôle TRESORIER n'est jamais choisi par l'utilisateur du formulaire,
- * son id est résolu automatiquement depuis les rôles réellement présents en base (GET /api/roles).
- * Contrairement au président, pas de village à assigner : le trésorier a une vision/des droits
- * globaux sur tous les villages (voir SecurityConfig et VillageAccessServiceImpl côté backend).
+ * Comme PresidentFormDialog (même structure, y compris le choix des villages gérés) : le rôle
+ * TRESORIER n'est jamais choisi par l'utilisateur du formulaire, son id est résolu automatiquement
+ * depuis les rôles réellement présents en base (GET /api/roles) — créé à la volée au besoin, voir
+ * ngOnInit(), puisque contrairement à ADMIN/PRESIDENT/MEMBRE il n'existe pas déjà en base au départ.
  */
 @Component({
   selector: 'app-tresorier-form-dialog',
   imports: [ReactiveFormsModule, Modal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tresorier-form-dialog.component.html',
+  styleUrl: './tresorier-form-dialog.component.css',
 })
 export class TresorierFormDialog implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly utilisateurService = inject(UtilisateurService);
   private readonly roleService = inject(RoleService);
+  private readonly villageService = inject(VillageService);
   private readonly notifications = inject(NotificationService);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
@@ -33,6 +36,8 @@ export class TresorierFormDialog implements OnInit {
   readonly closed = output<void>();
 
   readonly saving = signal(false);
+  readonly villages = signal<Village[]>([]);
+  readonly selectedVillagesIds = signal<Set<number>>(new Set());
   readonly roleResolu = signal(false);
   private tresorierRoleId: number | null = null;
 
@@ -44,7 +49,10 @@ export class TresorierFormDialog implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
-    const roles = await firstValueFrom(this.roleService.findAll());
+    const [roles, villages] = await Promise.all([
+      firstValueFrom(this.roleService.findAll()),
+      firstValueFrom(this.villageService.findAll()),
+    ]);
     let tresorierRoleId = roles.find((r) => r.nom === ROLE_TRESORIER)?.id ?? null;
     if (tresorierRoleId === null) {
       // Premier trésorier créé sur cette instance : le rôle n'existe pas encore en base (contrairement
@@ -59,11 +67,23 @@ export class TresorierFormDialog implements OnInit {
     }
     this.tresorierRoleId = tresorierRoleId;
     this.roleResolu.set(this.tresorierRoleId !== null);
+    this.villages.set(villages);
 
     const current = this.tresorier();
     if (current) {
       this.form.patchValue({ nom: current.nom, prenom: current.prenom, telephone: current.telephone });
+      this.selectedVillagesIds.set(new Set(current.villagesGeres.map((v) => v.id)));
     }
+  }
+
+  isSelected(id: number): boolean {
+    return this.selectedVillagesIds().has(id);
+  }
+
+  toggle(id: number): void {
+    const next = new Set(this.selectedVillagesIds());
+    next.has(id) ? next.delete(id) : next.add(id);
+    this.selectedVillagesIds.set(next);
   }
 
   async onSubmit(): Promise<void> {
@@ -82,7 +102,7 @@ export class TresorierFormDialog implements OnInit {
         motDePasse: values.motDePasse.trim() === '' ? null : values.motDePasse,
         roleIds: [this.tresorierRoleId],
         villageId: null,
-        villagesGeresIds: [],
+        villagesGeresIds: Array.from(this.selectedVillagesIds()),
       };
       const current = this.tresorier();
       const result = current

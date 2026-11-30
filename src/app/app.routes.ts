@@ -184,7 +184,7 @@ export const routes: Routes = [
     canMatch: [roleGuard([ROLE_TRESORIER])],
     loadComponent: () =>
       import('./features/village-workspace/village-workspace.component').then((m) => m.VillageWorkspace),
-    data: { backLink: '/tresorier/villages', backLabel: 'Villages', profilLink: '/tresorier/profil' },
+    data: { backLink: '/tresorier/villages', backLabel: 'Mes villages', profilLink: '/tresorier/profil' },
     children: villageWorkspaceChildren,
   },
   {
@@ -198,7 +198,7 @@ export const routes: Routes = [
         path: 'villages',
         loadComponent: () =>
           import('./features/tresorier/villages/tresorier-villages.component').then((m) => m.TresorierVillages),
-        data: { title: 'Villages' },
+        data: { title: 'Mes villages' },
       },
       {
         path: 'profil',

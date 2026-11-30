@@ -44,6 +44,18 @@
         @if (!roleResolu()) {
           <p class="field-error">Le rôle "TRESORIER" n'existe pas encore côté serveur : impossible d'enregistrer.</p>
         }
+
+        <div class="field">
+          <label class="field-label">Villages gérés</label>
+          <div class="checkbox-grid">
+            @for (village of villages(); track village.id) {
+              <label class="checkbox-row">
+                <input type="checkbox" [checked]="isSelected(village.id)" (change)="toggle(village.id)" />
+                {{ village.nom }}
+              </label>
+            }
+          </div>
+        </div>
       </form>
       <div modalFooter>
         <button type="button" class="btn btn-secondary" (click)="closed.emit()">Annuler</button>

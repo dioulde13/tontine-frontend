@@ -3,8 +3,8 @@
         <div>
           <h2 class="page-title">Trésoriers</h2>
           <p class="page-subtitle">
-            Utilisateurs avec le rôle {{ ROLE_TRESORIER }} : seuls eux peuvent enregistrer un paiement, une pénalité
-            manuelle, une dépense ou générer un reçu, sur tous les villages.
+            Utilisateurs avec le rôle {{ ROLE_TRESORIER }} et les villages dont ils assurent la trésorerie : seuls eux
+            peuvent enregistrer un paiement, une pénalité manuelle, une dépense ou générer un reçu.
           </p>
         </div>
         <div class="page-actions">
@@ -27,7 +27,7 @@
       </div>
 
       @if (loading()) {
-        <div class="table-wrap"><app-skeleton [rows]="6" [cols]="2" /></div>
+        <div class="table-wrap"><app-skeleton [rows]="6" [cols]="3" /></div>
       } @else if (error()) {
         <div class="table-wrap"><app-error-state (retry)="load()" /></div>
       } @else if (filtered().length === 0) {
@@ -46,6 +46,7 @@
             <thead>
               <tr>
                 <th>Trésorier</th>
+                <th>Villages gérés</th>
                 <th></th>
               </tr>
             </thead>
@@ -60,6 +61,17 @@
                         <span>{{ t.telephone }}</span>
                       </span>
                     </div>
+                  </td>
+                  <td data-label="Villages gérés" class="table-cell-stack">
+                    @if (t.villagesGeres.length === 0) {
+                      <span class="text-muted">Aucun village</span>
+                    } @else {
+                      <div class="row" style="gap: 4px; flex-wrap: wrap;">
+                        @for (v of t.villagesGeres; track v.id) {
+                          <span class="badge badge-info">{{ v.nom }}</span>
+                        }
+                      </div>
+                    }
                   </td>
                   <td>
                     <div class="table-actions">

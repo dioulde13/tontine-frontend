@@ -1,10 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
 
 import { AuthService } from '../../core/auth/auth';
-import { ROLE_TRESORIER, Village } from '../../core/models';
-import { VillageService } from '../../core/services/village';
 import { LayoutShellBase } from '../../layout/layout-shell-base';
 import { Footer } from '../../layout/footer/footer.component';
 import { Navbar } from '../../layout/navbar/navbar.component';
@@ -45,7 +42,6 @@ const TABS: Tab[] = [
 })
 export class VillageWorkspace extends LayoutShellBase {
   private readonly auth = inject(AuthService);
-  private readonly villageService = inject(VillageService);
 
   readonly villageId = input<string>('');
   /** Fournis par les données de route (admin vs président vs trésorier) : voir app.routes.ts. */
@@ -54,27 +50,12 @@ export class VillageWorkspace extends LayoutShellBase {
   readonly profilLink = input<string>('/president/profil');
 
   readonly villageIdNumber = computed(() => Number(this.villageId()));
-  /** Le trésorier a une vision/des droits globaux : il n'a pas de "villagesGeres" à vérifier. */
-  readonly estAutorise = computed(
-    () => this.auth.hasRole(ROLE_TRESORIER) || this.auth.estPresidentDuVillage(this.villageIdNumber()),
-  );
-
-  private readonly villageDepuisProfil = computed(() =>
+  // Le trésorier est assigné à des villages via villagesGeres exactement comme un président
+  // (voir TresorierFormDialog) : même vérification pour les deux rôles.
+  readonly estAutorise = computed(() => this.auth.estPresidentDuVillage(this.villageIdNumber()));
+  readonly village = computed(() =>
     this.auth.currentUser()?.villagesGeres.find((v) => v.id === this.villageIdNumber()),
   );
-  /** Repli quand le village ne vient pas de villagesGeres (cas du trésorier) : chargé à la demande. */
-  private readonly villageCharge = signal<Village | null>(null);
-  readonly village = computed(() => this.villageDepuisProfil() ?? this.villageCharge() ?? undefined);
-
-  private readonly chargerVillageSiBesoin = effect(() => {
-    const id = this.villageIdNumber();
-    if (!id || this.villageDepuisProfil()) {
-      return;
-    }
-    firstValueFrom(this.villageService.findById(id))
-      .then((v) => this.villageCharge.set(v))
-      .catch(() => this.villageCharge.set(null));
-  });
 
   readonly sections = computed<NavSection[]>(() => [{ items: TABS }]);
 }

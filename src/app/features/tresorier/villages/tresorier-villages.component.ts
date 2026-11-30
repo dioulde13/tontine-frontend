@@ -3,15 +3,14 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { Village } from '../../../core/models';
-import { VillageService } from '../../../core/services/village';
+import { UtilisateurService } from '../../../core/services/utilisateur';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state.component';
 import { ErrorState } from '../../../shared/components/error-state/error-state.component';
 import { Icon } from '../../../shared/components/icon/icon.component';
 import { Skeleton } from '../../../shared/components/skeleton/skeleton.component';
 
-/** Équivalent de MesVillages (président), mais pour TOUS les villages : le trésorier a une
- *  vision/des droits globaux, il n'est assigné à aucun village en particulier (voir SecurityConfig
- *  et VillageAccessServiceImpl côté backend). */
+/** Identique à MesVillages (président) : le trésorier est assigné à un ou plusieurs villages
+ *  (villagesGeres) exactement comme un président, voir TresorierFormDialog et SecurityConfig. */
 @Component({
   selector: 'app-tresorier-villages',
   imports: [RouterLink, Icon, EmptyState, ErrorState, Skeleton],
@@ -20,7 +19,7 @@ import { Skeleton } from '../../../shared/components/skeleton/skeleton.component
   styleUrl: './tresorier-villages.component.css',
 })
 export class TresorierVillages implements OnInit {
-  private readonly villageService = inject(VillageService);
+  private readonly utilisateurService = inject(UtilisateurService);
 
   readonly villages = signal<Village[]>([]);
   readonly loading = signal(true);
@@ -34,7 +33,7 @@ export class TresorierVillages implements OnInit {
     this.loading.set(true);
     this.error.set(false);
     try {
-      const villages = await firstValueFrom(this.villageService.findAll());
+      const villages = await firstValueFrom(this.utilisateurService.mesVillagesGeres());
       this.villages.set(villages);
     } catch {
       this.error.set(true);
