@@ -4,15 +4,11 @@ import { Router } from '@angular/router';
 import { catchError, firstValueFrom, map, of, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { LoginRequest, LoginResponse, ROLE_ADMIN, ROLE_PRESIDENT, Utilisateur } from '../models';
-import { decodeJwtPayload, isJwtExpired } from './jwt.util';
+import { LoginRequest, LoginResponse, ROLE_ADMIN, ROLE_PRESIDENT, ROLE_TRESORIER, Utilisateur } from '../models';
+import { isJwtExpired } from './jwt.util';
 import { tokenStorage } from './token-storage';
 
-/**
- * L'API ne fournit aucune route "/me" renvoyant le profil complet (rôles, village géré...).
- * On décode le téléphone depuis le JWT (seule information disponible dans le token), puis on le
- * retrouve dans GET /api/utilisateurs — le seul endpoint qui expose rôles + villages.
- */
+/** Gère la session : token JWT, profil courant (rôles, village géré...) via GET /api/utilisateurs/moi. */
 @Service()
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -39,11 +35,15 @@ export class AuthService {
 
   /**
    * Espace d'atterrissage après connexion. Un même utilisateur peut cumuler plusieurs rôles
-   * (ex: ADMIN + PRESIDENT) : ADMIN prime (vision globale), puis PRESIDENT, puis MEMBRE par défaut.
+   * (ex: ADMIN + PRESIDENT) : ADMIN prime (vision globale), puis TRESORIER (vision globale aussi,
+   * mais pas la gestion des utilisateurs/villages), puis PRESIDENT, puis MEMBRE par défaut.
    */
-  readonly espacePrincipal = computed<'admin' | 'president' | 'membre'>(() => {
+  readonly espacePrincipal = computed<'admin' | 'tresorier' | 'president' | 'membre'>(() => {
     if (this.hasRole(ROLE_ADMIN)) {
       return 'admin';
+    }
+    if (this.hasRole(ROLE_TRESORIER)) {
+      return 'tresorier';
     }
     if (this.hasRole(ROLE_PRESIDENT)) {
       return 'president';
@@ -55,6 +55,8 @@ export class AuthService {
     switch (this.espacePrincipal()) {
       case 'admin':
         return '/admin/dashboard';
+      case 'tresorier':
+        return '/tresorier/villages';
       case 'president':
         return '/president/villages';
       default:
@@ -92,20 +94,11 @@ export class AuthService {
   }
 
   private async chargerProfil(): Promise<void> {
-    const token = tokenStorage.get();
-    const payload = token ? decodeJwtPayload(token) : null;
-    if (!payload) {
-      tokenStorage.clear();
-      this.currentUser.set(null);
-      return;
-    }
-
-    const utilisateurs = await firstValueFrom(
-      this.http.get<Utilisateur[]>(`${environment.apiUrl}/utilisateurs`).pipe(
-        catchError(() => of<Utilisateur[]>([])),
+    const profil = await firstValueFrom(
+      this.http.get<Utilisateur>(`${environment.apiUrl}/utilisateurs/moi`).pipe(
+        catchError(() => of<Utilisateur | null>(null)),
       ),
     );
-    const profil = utilisateurs.find((u) => u.telephone === payload.sub) ?? null;
 
     if (!profil) {
       tokenStorage.clear();

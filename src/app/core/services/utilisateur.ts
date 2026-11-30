@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 
 import { environment } from '../../../environments/environment';
-import { CreateMembreRequest, UpdateUtilisateurRequest, Utilisateur, Village } from '../models';
+import { CreateMembreRequest, UpdateMonProfilRequest, UpdateUtilisateurRequest, Utilisateur, Village } from '../models';
 
 const BASE_URL = `${environment.apiUrl}/utilisateurs`;
 
@@ -22,6 +22,11 @@ export class UtilisateurService {
   /** GET /api/utilisateurs/moi/villages : villages gérés par le président actuellement connecté. */
   mesVillagesGeres() {
     return this.http.get<Village[]>(`${BASE_URL}/moi/villages`);
+  }
+
+  /** PUT /api/utilisateurs/moi : auto-modification du profil par l'utilisateur connecté (tout rôle). */
+  updateMonProfil(dto: UpdateMonProfilRequest) {
+    return this.http.put<Utilisateur>(`${BASE_URL}/moi`, dto);
   }
 
   create(dto: UpdateUtilisateurRequest) {

@@ -1,0 +1,43 @@
+    <div class="villages-bg">
+      <div class="page">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Villages</h2>
+            <p class="page-subtitle">Choisissez un village pour enregistrer un paiement, une dépense, une pénalité ou générer un reçu.</p>
+          </div>
+        </div>
+
+        @if (loading()) {
+          <div class="grid-2">
+            @for (i of [1, 2]; track i) {
+              <div class="card card-pad" style="height: 110px;"><app-skeleton [rows]="2" [cols]="2" /></div>
+            }
+          </div>
+        } @else if (error()) {
+          <div class="card"><app-error-state (retry)="load()" /></div>
+        } @else if (villages().length === 0) {
+          <div class="card">
+            <app-empty-state
+              icon="village"
+              title="Aucun village pour le moment"
+              description="Un administrateur doit d'abord créer un village."
+            />
+          </div>
+        } @else {
+          <div class="grid-2">
+            @for (village of villages(); track village.id) {
+              <a class="village-card" [routerLink]="['/tresorier/villages', village.id]">
+                <div class="village-card-icon">
+                  <app-icon name="village" [size]="22" />
+                </div>
+                <div class="village-card-body">
+                  <p class="village-card-name">{{ village.nom }}</p>
+                  <p class="village-card-hint">Paiements, pénalités, reçus et dépenses</p>
+                </div>
+                <app-icon name="chevron-right" [size]="18" />
+              </a>
+            }
+          </div>
+        }
+      </div>
+    </div>

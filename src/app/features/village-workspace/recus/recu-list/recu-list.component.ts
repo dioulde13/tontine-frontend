@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import { Paiement, Recu, recuMontantTotal, recuPeriodes, utilisateurNomComplet } from '../../../../core/models';
+import { AuthService } from '../../../../core/auth/auth';
+import { Paiement, Recu, ROLE_TRESORIER, recuMontantTotal, recuPeriodes, utilisateurNomComplet } from '../../../../core/models';
 import { RecuService } from '../../../../core/services/recu';
 import { DateRangeFilter } from '../../../../shared/components/date-range-filter/date-range-filter.component';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state.component';
@@ -28,6 +29,10 @@ export class RecuList {
   readonly villageIdNumber = computed(() => Number(this.villageId()));
 
   private readonly recuService = inject(RecuService);
+  private readonly auth = inject(AuthService);
+
+  /** Générer un reçu : réservé au trésorier (voir SecurityConfig côté backend). */
+  readonly estTresorier = computed(() => this.auth.hasRole(ROLE_TRESORIER));
 
   readonly PAGE_SIZE = PAGE_SIZE;
   readonly recus = signal<Recu[]>([]);

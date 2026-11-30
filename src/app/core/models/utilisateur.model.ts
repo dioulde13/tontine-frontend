@@ -29,6 +29,19 @@ export interface UpdateUtilisateurRequest {
   villagesGeresIds: number[];
 }
 
+// Reflète UpdateMonProfilRequestDTO : auto-modification par l'utilisateur CONNECTÉ (PUT /api/utilisateurs/moi).
+// Volontairement sans roleIds/villageId/villagesGeresIds (contrairement à UpdateUtilisateurRequest) :
+// structurellement impossible de s'auto-attribuer un rôle ou un village via ce endpoint.
+export interface UpdateMonProfilRequest {
+  nom: string;
+  prenom: string;
+  telephone: string;
+  /** Requis dès que nouveauMotDePasse est fourni, ou que le téléphone change (il sert de mot de passe de secours). */
+  motDePasseActuel: string | null;
+  /** null = ne pas changer le mot de passe actuel. */
+  nouveauMotDePasse: string | null;
+}
+
 // Reflète CreateMembreRequestDTO : création d'un membre par le président d'un village.
 // Pas de motDePasse : le mot de passe initial est TOUJOURS le numéro de téléphone, fixé par le backend.
 export interface CreateMembreRequest {
@@ -39,6 +52,7 @@ export interface CreateMembreRequest {
 
 /** Noms de rôle connus côté backend (constante MEMBRE dans UtilisateurServiceImpl, ADMIN/PRESIDENT par convention). */
 export const ROLE_ADMIN = 'ADMIN';
+export const ROLE_TRESORIER = 'TRESORIER';
 export const ROLE_PRESIDENT = 'PRESIDENT';
 export const ROLE_MEMBRE = 'MEMBRE';
 

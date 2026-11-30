@@ -10,10 +10,12 @@
           <app-icon name="sliders" [size]="16" />
           Gérer les types
         </button>
-        <button type="button" class="btn btn-primary" (click)="dialogOpen.set(true)">
-          <app-icon name="plus" [size]="16" />
-          Nouvelle dépense
-        </button>
+        @if (estTresorier()) {
+          <button type="button" class="btn btn-primary" (click)="dialogOpen.set(true)">
+            <app-icon name="plus" [size]="16" />
+            Nouvelle dépense
+          </button>
+        }
       </div>
     </div>
 

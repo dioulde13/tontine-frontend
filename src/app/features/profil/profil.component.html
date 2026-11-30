@@ -46,12 +46,30 @@
                 <input id="telephone" type="tel" class="input" formControlName="telephone" />
               </div>
               <div class="field field-full">
-                <label class="field-label" for="motDePasse">Mot de passe</label>
-                <input id="motDePasse" type="password" class="input" formControlName="motDePasse" placeholder="Laisser vide pour ne pas changer" />
+                <label class="field-label" for="nouveauMotDePasse">Nouveau mot de passe</label>
+                <input
+                  id="nouveauMotDePasse"
+                  type="password"
+                  class="input"
+                  formControlName="nouveauMotDePasse"
+                  placeholder="Laisser vide pour ne pas changer"
+                  autocomplete="new-password"
+                />
                 <p class="field-hint">
                   Laissez ce champ vide pour conserver votre mot de passe actuel. Si vous modifiez votre numéro de
                   téléphone, votre mot de passe sera automatiquement réinitialisé sur ce nouveau numéro.
                 </p>
+              </div>
+              <div class="field field-full">
+                <label class="field-label" for="motDePasseActuel">Mot de passe actuel</label>
+                <input
+                  id="motDePasseActuel"
+                  type="password"
+                  class="input"
+                  formControlName="motDePasseActuel"
+                  placeholder="Requis pour confirmer un changement de mot de passe ou de téléphone"
+                  autocomplete="current-password"
+                />
               </div>
             </div>
 

@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
-import { NUMERO_MOIS_LABEL, Penalite, TYPE_PENALITE_LABEL, utilisateurNomComplet } from '../../../core/models';
+import { AuthService } from '../../../core/auth/auth';
+import { NUMERO_MOIS_LABEL, Penalite, ROLE_TRESORIER, TYPE_PENALITE_LABEL, utilisateurNomComplet } from '../../../core/models';
 import { NotificationService } from '../../../core/services/notification';
 import { PenaliteService } from '../../../core/services/penalite';
 import { Badge, BadgeVariant } from '../../../shared/components/badge/badge.component';
@@ -29,9 +30,12 @@ type FiltreStatut = 'TOUS' | 'PAYEE' | 'NON_PAYEE';
 export class Penalites {
   private readonly penaliteService = inject(PenaliteService);
   private readonly notifications = inject(NotificationService);
+  private readonly auth = inject(AuthService);
 
   readonly villageId = input<string>('');
   readonly villageIdNumber = computed(() => Number(this.villageId()));
+  /** Nouvelle pénalité manuelle : réservée au trésorier (voir SecurityConfig côté backend). */
+  readonly estTresorier = computed(() => this.auth.hasRole(ROLE_TRESORIER));
 
   readonly PAGE_SIZE = PAGE_SIZE;
   readonly penalites = signal<Penalite[]>([]);

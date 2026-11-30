@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import { Depense } from '../../../core/models';
+import { AuthService } from '../../../core/auth/auth';
+import { Depense, ROLE_TRESORIER } from '../../../core/models';
 import { DepenseService } from '../../../core/services/depense';
 import { NotificationService } from '../../../core/services/notification';
 import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
@@ -39,9 +40,12 @@ const PAGE_SIZE = 10;
 export class Depenses {
   private readonly depenseService = inject(DepenseService);
   private readonly notifications = inject(NotificationService);
+  private readonly auth = inject(AuthService);
 
   readonly villageId = input<string>('');
   readonly villageIdNumber = computed(() => Number(this.villageId()));
+  /** Nouvelle dépense : réservée au trésorier (voir SecurityConfig côté backend). */
+  readonly estTresorier = computed(() => this.auth.hasRole(ROLE_TRESORIER));
 
   readonly PAGE_SIZE = PAGE_SIZE;
   readonly depenses = signal<Depense[]>([]);

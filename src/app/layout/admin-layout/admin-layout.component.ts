@@ -16,6 +16,7 @@ const SECTIONS: NavSection[] = [
     items: [
       { label: 'Villages', icon: 'buildings', route: '/admin/villages' },
       { label: 'Présidents', icon: 'shield', route: '/admin/presidents' },
+      { label: 'Trésoriers', icon: 'wallet', route: '/admin/tresoriers' },
       { label: 'Membres', icon: 'users', route: '/admin/membres' },
     ],
   },

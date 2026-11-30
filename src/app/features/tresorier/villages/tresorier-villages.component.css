@@ -1,0 +1,58 @@
+    .villages-bg {
+      min-height: calc(100vh - var(--navbar-height));
+      background-color: #0f261e;
+      background-image:
+        linear-gradient(180deg, rgb(10 20 16 / 0.55), rgb(10 20 16 / 0.8)),
+        url('/case.jpeg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .villages-bg .page-title,
+    .villages-bg .page-subtitle {
+      color: #ffffff;
+    }
+    .villages-bg .page-subtitle {
+      color: rgb(255 255 255 / 0.8);
+    }
+
+    .village-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      color: var(--color-text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .village-card:hover {
+      border-color: var(--color-primary);
+      box-shadow: var(--shadow);
+    }
+    .village-card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius);
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .village-card-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .village-card-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .village-card-hint {
+      font-size: 12.5px;
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }

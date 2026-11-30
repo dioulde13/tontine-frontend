@@ -31,13 +31,20 @@ export class Profil {
     nom: this.fb.control('', [Validators.required]),
     prenom: this.fb.control('', [Validators.required]),
     telephone: this.fb.control('', [Validators.required, Validators.pattern(TELEPHONE_PATTERN)]),
-    // Optionnel : laisser vide pour conserver le mot de passe actuel (voir UpdateUtilisateurRequest).
-    motDePasse: this.fb.control('', [Validators.minLength(6)]),
+    // motDePasseActuel : requis seulement si nouveauMotDePasse est rempli, ou si le téléphone change
+    // (il sert aussi de mot de passe de secours) — vérifié manuellement dans onSubmit, pas par un
+    // Validator, car la règle dépend d'un autre champ.
+    motDePasseActuel: this.fb.control(''),
+    nouveauMotDePasse: this.fb.control('', [Validators.minLength(6)]),
   });
+
+  /** Téléphone au chargement de la page, pour détecter un changement dans onSubmit (voir ci-dessus). */
+  private telephoneInitial = '';
 
   constructor() {
     const u = this.user();
     if (u) {
+      this.telephoneInitial = u.telephone;
       this.form.patchValue({ nom: u.nom, prenom: u.prenom, telephone: u.telephone });
     }
   }
@@ -47,22 +54,29 @@ export class Profil {
     if (!u || this.form.invalid) {
       return;
     }
+    const values = this.form.getRawValue();
+    const nouveauMotDePasse = values.nouveauMotDePasse.trim();
+    const telephoneChange = values.telephone !== this.telephoneInitial;
+
+    if ((nouveauMotDePasse !== '' || telephoneChange) && values.motDePasseActuel.trim() === '') {
+      this.notifications.error('Veuillez saisir votre mot de passe actuel pour confirmer ce changement.');
+      return;
+    }
+
     this.saving.set(true);
     try {
-      const values = this.form.getRawValue();
       await firstValueFrom(
-        this.utilisateurService.update(u.id, {
+        this.utilisateurService.updateMonProfil({
           nom: values.nom,
           prenom: values.prenom,
           telephone: values.telephone,
-          motDePasse: values.motDePasse.trim() === '' ? null : values.motDePasse,
-          roleIds: u.roles.map((r) => r.id),
-          villageId: u.village?.id ?? null,
-          villagesGeresIds: u.villagesGeres.map((v) => v.id),
+          motDePasseActuel: values.motDePasseActuel.trim() === '' ? null : values.motDePasseActuel,
+          nouveauMotDePasse: nouveauMotDePasse === '' ? null : nouveauMotDePasse,
         }),
       );
       this.notifications.success('Profil mis à jour avec succès.');
-      this.form.patchValue({ motDePasse: '' });
+      this.telephoneInitial = values.telephone;
+      this.form.patchValue({ motDePasseActuel: '', nouveauMotDePasse: '' });
       await this.auth.restoreSession();
     } finally {
       this.saving.set(false);

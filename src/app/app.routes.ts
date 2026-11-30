@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from './core/auth/auth-guard';
 import { roleGuard } from './core/auth/role-guard';
-import { ROLE_ADMIN, ROLE_PRESIDENT } from './core/models';
+import { ROLE_ADMIN, ROLE_PRESIDENT, ROLE_TRESORIER } from './core/models';
 
 /** Sous-arbre des onglets d'un village (Dashboard/Membres/.../Reçus), partagé entre /admin et /president. */
 const villageWorkspaceChildren: Routes = [
@@ -123,6 +123,11 @@ export const routes: Routes = [
         data: { title: 'Présidents' },
       },
       {
+        path: 'tresoriers',
+        loadComponent: () => import('./features/admin/tresoriers/tresoriers.component').then((m) => m.Tresoriers),
+        data: { title: 'Trésoriers' },
+      },
+      {
         path: 'membres',
         loadComponent: () => import('./features/admin/membres/membres.component').then((m) => m.AdminMembres),
         data: { title: 'Membres' },
@@ -159,6 +164,41 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/president/mes-villages/mes-villages.component').then((m) => m.MesVillages),
         data: { title: 'Mes villages' },
+      },
+      {
+        path: 'profil',
+        loadComponent: () => import('./features/profil/profil.component').then((m) => m.Profil),
+        data: { title: 'Mon profil' },
+      },
+      { path: '**', redirectTo: 'villages' },
+    ],
+  },
+
+  // ----------------------------------------------------------- TRESORIER --
+  // Même raison : déclaré AVANT 'tresorier' pour ne pas être avalé par son '**' interne. Contrairement
+  // à /president/villages/:villageId, l'accès n'est pas limité à villagesGeres (le trésorier a une
+  // vision globale, voir VillageAccessServiceImpl côté backend) — géré par VillageWorkspace.estAutorise().
+  {
+    path: 'tresorier/villages/:villageId',
+    canActivate: [authGuard],
+    canMatch: [roleGuard([ROLE_TRESORIER])],
+    loadComponent: () =>
+      import('./features/village-workspace/village-workspace.component').then((m) => m.VillageWorkspace),
+    data: { backLink: '/tresorier/villages', backLabel: 'Villages', profilLink: '/tresorier/profil' },
+    children: villageWorkspaceChildren,
+  },
+  {
+    path: 'tresorier',
+    canActivate: [authGuard],
+    canMatch: [roleGuard([ROLE_TRESORIER])],
+    loadComponent: () => import('./layout/tresorier-layout/tresorier-layout.component').then((m) => m.TresorierLayout),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'villages' },
+      {
+        path: 'villages',
+        loadComponent: () =>
+          import('./features/tresorier/villages/tresorier-villages.component').then((m) => m.TresorierVillages),
+        data: { title: 'Villages' },
       },
       {
         path: 'profil',

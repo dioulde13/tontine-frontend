@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import { NUMERO_MOIS_LABEL, Paiement, Utilisateur, utilisateurNomComplet } from '../../../core/models';
+import { AuthService } from '../../../core/auth/auth';
+import { NUMERO_MOIS_LABEL, Paiement, ROLE_TRESORIER, Utilisateur, utilisateurNomComplet } from '../../../core/models';
 import { NotificationService } from '../../../core/services/notification';
 import { PaiementService } from '../../../core/services/paiement';
 import { RecuService } from '../../../core/services/recu';
@@ -34,9 +35,12 @@ export class Paiements {
   private readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly auth = inject(AuthService);
 
   readonly villageId = input<string>('');
   readonly villageIdNumber = computed(() => Number(this.villageId()));
+  /** Nouveau paiement / générer un reçu : réservé au trésorier (voir SecurityConfig côté backend). */
+  readonly estTresorier = computed(() => this.auth.hasRole(ROLE_TRESORIER));
 
   readonly PAGE_SIZE = PAGE_SIZE;
   readonly paiements = signal<Paiement[]>([]);

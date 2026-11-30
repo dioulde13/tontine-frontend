@@ -1,0 +1,96 @@
+    <div class="page">
+      <div class="page-header">
+        <div>
+          <h2 class="page-title">Trésoriers</h2>
+          <p class="page-subtitle">
+            Utilisateurs avec le rôle {{ ROLE_TRESORIER }} : seuls eux peuvent enregistrer un paiement, une pénalité
+            manuelle, une dépense ou générer un reçu, sur tous les villages.
+          </p>
+        </div>
+        <div class="page-actions">
+          <span class="page-meta"><strong>{{ filtered().length }}</strong> trésorier{{ filtered().length > 1 ? 's' : '' }}</span>
+          <button type="button" class="btn btn-primary" (click)="dialogTresorier.set('new')">
+            <app-icon name="user-plus" [size]="16" />
+            Nouveau trésorier
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-card">
+        <div class="filter-field">
+          <label class="filter-label" for="search">Rechercher</label>
+          <div class="filter-search">
+            <app-icon name="search" [size]="16" class="icon" />
+            <input id="search" type="search" class="input" placeholder="Nom ou téléphone…" [value]="search()" (input)="onSearch($event)" />
+          </div>
+        </div>
+      </div>
+
+      @if (loading()) {
+        <div class="table-wrap"><app-skeleton [rows]="6" [cols]="2" /></div>
+      } @else if (error()) {
+        <div class="table-wrap"><app-error-state (retry)="load()" /></div>
+      } @else if (filtered().length === 0) {
+        <div class="table-wrap">
+          <app-empty-state
+            icon="wallet"
+            [title]="search() ? 'Aucun trésorier ne correspond à votre recherche' : 'Aucun trésorier pour le moment'"
+            [description]="search() ? 'Essayez un autre terme.' : 'Créez le premier trésorier pour commencer.'"
+            [actionLabel]="search() ? 'Réinitialiser la recherche' : null"
+            (action)="onSearch(null)"
+          />
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Trésorier</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of paged(); track t.id) {
+                <tr>
+                  <td data-label="Trésorier" class="table-cell-stack">
+                    <div class="cell-stack">
+                      <span class="cell-title">{{ nomComplet(t) }}</span>
+                      <span class="cell-meta">
+                        <app-icon name="phone" [size]="12" />
+                        <span>{{ t.telephone }}</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-actions">
+                      <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="dialogTresorier.set(t)" aria-label="Modifier">
+                        <app-icon name="pencil" [size]="15" />
+                      </button>
+                      <button type="button" class="btn btn-ghost btn-icon btn-sm" (click)="aSupprimer.set(t)" aria-label="Supprimer">
+                        <app-icon name="trash" [size]="15" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <app-pagination [page]="page()" [pageSize]="PAGE_SIZE" [totalItems]="filtered().length" (pageChange)="page.set($event)" />
+        </div>
+      }
+    </div>
+
+    @if (dialogTresorier(); as d) {
+      <app-tresorier-form-dialog [tresorier]="d === 'new' ? null : d" (closed)="dialogTresorier.set(null)" (saved)="onSaved()" />
+    }
+
+    @if (aSupprimer(); as t) {
+      <app-confirm-dialog
+        title="Supprimer le trésorier"
+        [message]="'Supprimer définitivement « ' + nomComplet(t) + ' » ? Cette action est irréversible.'"
+        confirmLabel="Supprimer"
+        [loading]="deleting()"
+        (cancelled)="aSupprimer.set(null)"
+        (confirmed)="confirmerSuppression(t)"
+      />
+    }
