@@ -6,7 +6,7 @@
       position: relative;
       background-color: #0f261e;
       background-image:
-        linear-gradient(180deg, rgb(10 20 16 / 0.6), rgb(10 20 16 / 0.78)),
+        linear-gradient(180deg, rgb(10 20 16 / 0.22), rgb(10 20 16 / 0.4)),
         url('/case.jpeg');
       background-size: cover;
       background-position: center;

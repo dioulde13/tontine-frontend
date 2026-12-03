@@ -2,7 +2,7 @@
       min-height: calc(100vh - var(--navbar-height));
       background-color: #0f261e;
       background-image:
-        linear-gradient(180deg, rgb(10 20 16 / 0.55), rgb(10 20 16 / 0.8)),
+        linear-gradient(180deg, rgb(10 20 16 / 0.2), rgb(10 20 16 / 0.38)),
         url('/case.jpeg');
       background-size: cover;
       background-position: center;
@@ -11,9 +11,10 @@
     .villages-bg .page-title,
     .villages-bg .page-subtitle {
       color: #ffffff;
+      text-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
     }
     .villages-bg .page-subtitle {
-      color: rgb(255 255 255 / 0.8);
+      color: rgb(255 255 255 / 0.9);
     }
 
     .village-card {
