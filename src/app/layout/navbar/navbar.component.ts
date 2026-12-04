@@ -45,6 +45,8 @@ export class Navbar {
 
   readonly pageTitle = computed(() => this.navigationEnd() || 'Cotisation');
 
+  readonly homeLink = computed(() => this.auth.urlAtterrissage());
+
   readonly userName = computed(() => {
     const user = this.auth.currentUser();
     return user ? utilisateurNomComplet(user) : '';

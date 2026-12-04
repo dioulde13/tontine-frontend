@@ -5,6 +5,13 @@
         </button>
       }
 
+      <a class="navbar-brand" [routerLink]="homeLink()" aria-label="Retour au tableau de bord">
+        <span class="navbar-brand-logo">
+          <app-icon name="village" [size]="18" />
+        </span>
+        <span class="navbar-brand-name">Cotisation</span>
+      </a>
+
       <h1 class="navbar-title">{{ pageTitle() }}</h1>
 
       <div class="navbar-spacer"></div>
